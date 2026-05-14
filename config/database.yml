@@ -1,0 +1,23 @@
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  template: template0
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS", 5) %>
+  host: <%= ENV.fetch("POSTGRES_HOST", "localhost") %>
+  port: <%= ENV.fetch("POSTGRES_PORT", 5432) %>
+  username: <%= ENV.fetch("POSTGRES_USER", ENV.fetch("USER", "postgres")) %>
+  password: <%= ENV.fetch("POSTGRES_PASSWORD", "") %>
+
+development:
+  <<: *default
+  database: <%= ENV.fetch("POSTGRES_DB", "coach_allocation_development") %>
+
+test:
+  <<: *default
+  database: coach_allocation_test
+
+production:
+  <<: *default
+  database: <%= ENV.fetch("POSTGRES_DB", "coach_allocation_production") %>
+  username: <%= ENV.fetch("POSTGRES_USER", ENV.fetch("USER", "postgres")) %>
+  password: <%= ENV.fetch("POSTGRES_PASSWORD", "") %>

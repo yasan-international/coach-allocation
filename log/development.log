@@ -1,0 +1,207 @@
+  [1m[35m (0.6ms)[0m  [1m[35mCREATE DATABASE "coach_allocation_development" ENCODING = 'unicode'[0m
+  [1m[35m (133.8ms)[0m  [1m[35mCREATE DATABASE "coach_allocation_development" ENCODING = 'unicode' TEMPLATE = "template0"[0m
+  [1m[35m (54.3ms)[0m  [1m[35mCREATE DATABASE "coach_allocation_test" ENCODING = 'unicode' TEMPLATE = "template0"[0m
+  [1m[35m (4.2ms)[0m  [1m[35mCREATE TABLE "schema_migrations" ("version" character varying NOT NULL PRIMARY KEY)[0m
+  [1m[35m (2.7ms)[0m  [1m[35mCREATE TABLE "ar_internal_metadata" ("key" character varying NOT NULL PRIMARY KEY, "value" character varying, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL)[0m
+  [1m[35m (0.2ms)[0m  [1m[34mSELECT pg_try_advisory_lock(7897641839900488200)[0m
+  [1m[35m (0.5ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC[0m
+Migrating to CreateStudents (20260514135900)
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mBEGIN[0m
+  [1m[35m (3.8ms)[0m  [1m[35mCREATE TABLE "students" ("id" bigserial primary key, "name" character varying NOT NULL, "latitude" decimal(10,6) NOT NULL, "longitude" decimal(10,6) NOT NULL, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL)[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.5ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ($1) RETURNING "version"[0m  [["version", "20260514135900"]]
+  [1m[36mTRANSACTION (0.5ms)[0m  [1m[35mCOMMIT[0m
+Migrating to CreateZones (20260514135915)
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN[0m
+  [1m[35m (3.1ms)[0m  [1m[35mCREATE TABLE "zones" ("id" bigserial primary key, "name" character varying NOT NULL, "min_latitude" decimal(10,6) NOT NULL, "max_latitude" decimal(10,6) NOT NULL, "min_longitude" decimal(10,6) NOT NULL, "max_longitude" decimal(10,6) NOT NULL, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL)[0m
+  [1m[35m (1.0ms)[0m  [1m[35mCREATE UNIQUE INDEX "index_zones_on_name" ON "zones" ("name")[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.2ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ($1) RETURNING "version"[0m  [["version", "20260514135915"]]
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mCOMMIT[0m
+Migrating to CreateCoaches (20260514135930)
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mBEGIN[0m
+  [1m[35m (4.5ms)[0m  [1m[35mCREATE TABLE "coaches" ("id" bigserial primary key, "name" character varying NOT NULL, "zone_id" bigint NOT NULL, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_6fe81b60e8"
+FOREIGN KEY ("zone_id")
+  REFERENCES "zones" ("id")
+)[0m
+  [1m[35m (1.1ms)[0m  [1m[35mCREATE INDEX "index_coaches_on_zone_id" ON "coaches" ("zone_id")[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.2ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ($1) RETURNING "version"[0m  [["version", "20260514135930"]]
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mCOMMIT[0m
+Migrating to CreateCoachAllocations (20260514140000)
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mBEGIN[0m
+  [1m[35m (4.0ms)[0m  [1m[35mCREATE TABLE "coach_allocations" ("id" bigserial primary key, "coach_id" bigint NOT NULL, "student_id" bigint NOT NULL, "start_time" timestamp NOT NULL, "end_time" timestamp NOT NULL, "status" character varying DEFAULT 'pending' NOT NULL, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_211b516444"
+FOREIGN KEY ("coach_id")
+  REFERENCES "coaches" ("id")
+, CONSTRAINT "fk_rails_fffbfd9755"
+FOREIGN KEY ("student_id")
+  REFERENCES "students" ("id")
+)[0m
+  [1m[35m (0.8ms)[0m  [1m[35mCREATE INDEX "index_coach_allocations_on_coach_id" ON "coach_allocations" ("coach_id")[0m
+  [1m[35m (0.8ms)[0m  [1m[35mCREATE INDEX "index_coach_allocations_on_student_id" ON "coach_allocations" ("student_id")[0m
+  [1m[35m (1.1ms)[0m  [1m[35mCREATE INDEX "idx_coach_allocations_availability" ON "coach_allocations" ("coach_id", "start_time", "end_time")[0m
+  [1m[35m (1.2ms)[0m  [1m[35mCREATE INDEX "index_coach_allocations_on_status" ON "coach_allocations" ("status")[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.2ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ($1) RETURNING "version"[0m  [["version", "20260514140000"]]
+  [1m[36mTRANSACTION (0.5ms)[0m  [1m[35mCOMMIT[0m
+Migrating to CreateDummyTestData (20260514140100)
+  [1m[36mTRANSACTION (0.5ms)[0m  [1m[35mBEGIN[0m
+  [1m[36mZone Exists? (0.9ms)[0m  [1m[34mSELECT 1 AS one FROM "zones" WHERE "zones"."name" = $1 LIMIT $2[0m  [["name", "south_mumbai"], ["LIMIT", 1]]
+  [1m[36mZone Create (1.0ms)[0m  [1m[32mINSERT INTO "zones" ("name", "min_latitude", "max_latitude", "min_longitude", "max_longitude", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING "id"[0m  [["name", "south_mumbai"], ["min_latitude", "18.89"], ["max_latitude", "18.97"], ["min_longitude", "72.8"], ["max_longitude", "72.85"], ["created_at", "2026-05-14 15:22:14.595490"], ["updated_at", "2026-05-14 15:22:14.595490"]]
+  [1m[36mCoach Create (1.7ms)[0m  [1m[32mINSERT INTO "coaches" ("name", "zone_id", "created_at", "updated_at") VALUES ($1, $2, $3, $4) RETURNING "id"[0m  [["name", "South Mumbai Coach"], ["zone_id", 1], ["created_at", "2026-05-14 15:22:14.607022"], ["updated_at", "2026-05-14 15:22:14.607022"]]
+  [1m[36mStudent Create (0.7ms)[0m  [1m[32mINSERT INTO "students" ("name", "latitude", "longitude", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5) RETURNING "id"[0m  [["name", "South Mumbai Student"], ["latitude", "18.9388"], ["longitude", "72.8354"], ["created_at", "2026-05-14 15:22:14.615593"], ["updated_at", "2026-05-14 15:22:14.615593"]]
+  [1m[36mZone Exists? (0.3ms)[0m  [1m[34mSELECT 1 AS one FROM "zones" WHERE "zones"."name" = $1 LIMIT $2[0m  [["name", "central_mumbai"], ["LIMIT", 1]]
+  [1m[36mZone Create (0.4ms)[0m  [1m[32mINSERT INTO "zones" ("name", "min_latitude", "max_latitude", "min_longitude", "max_longitude", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING "id"[0m  [["name", "central_mumbai"], ["min_latitude", "18.970001"], ["max_latitude", "19.06"], ["min_longitude", "72.83"], ["max_longitude", "72.9"], ["created_at", "2026-05-14 15:22:14.617995"], ["updated_at", "2026-05-14 15:22:14.617995"]]
+  [1m[36mCoach Create (0.4ms)[0m  [1m[32mINSERT INTO "coaches" ("name", "zone_id", "created_at", "updated_at") VALUES ($1, $2, $3, $4) RETURNING "id"[0m  [["name", "Central Mumbai Coach"], ["zone_id", 2], ["created_at", "2026-05-14 15:22:14.619082"], ["updated_at", "2026-05-14 15:22:14.619082"]]
+  [1m[36mStudent Create (0.3ms)[0m  [1m[32mINSERT INTO "students" ("name", "latitude", "longitude", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5) RETURNING "id"[0m  [["name", "Central Mumbai Student"], ["latitude", "19.0176"], ["longitude", "72.8562"], ["created_at", "2026-05-14 15:22:14.620088"], ["updated_at", "2026-05-14 15:22:14.620088"]]
+  [1m[36mZone Exists? (0.3ms)[0m  [1m[34mSELECT 1 AS one FROM "zones" WHERE "zones"."name" = $1 LIMIT $2[0m  [["name", "western_suburbs_south"], ["LIMIT", 1]]
+  [1m[36mZone Create (0.3ms)[0m  [1m[32mINSERT INTO "zones" ("name", "min_latitude", "max_latitude", "min_longitude", "max_longitude", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING "id"[0m  [["name", "western_suburbs_south"], ["min_latitude", "19.0"], ["max_latitude", "19.11"], ["min_longitude", "72.79"], ["max_longitude", "72.85"], ["created_at", "2026-05-14 15:22:14.621745"], ["updated_at", "2026-05-14 15:22:14.621745"]]
+  [1m[36mCoach Create (0.4ms)[0m  [1m[32mINSERT INTO "coaches" ("name", "zone_id", "created_at", "updated_at") VALUES ($1, $2, $3, $4) RETURNING "id"[0m  [["name", "Western Suburbs South Coach"], ["zone_id", 3], ["created_at", "2026-05-14 15:22:14.622731"], ["updated_at", "2026-05-14 15:22:14.622731"]]
+  [1m[36mStudent Create (0.3ms)[0m  [1m[32mINSERT INTO "students" ("name", "latitude", "longitude", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5) RETURNING "id"[0m  [["name", "Western Suburbs South Student"], ["latitude", "19.0596"], ["longitude", "72.8295"], ["created_at", "2026-05-14 15:22:14.623683"], ["updated_at", "2026-05-14 15:22:14.623683"]]
+  [1m[36mZone Exists? (0.3ms)[0m  [1m[34mSELECT 1 AS one FROM "zones" WHERE "zones"."name" = $1 LIMIT $2[0m  [["name", "western_suburbs_north"], ["LIMIT", 1]]
+  [1m[36mZone Create (0.4ms)[0m  [1m[32mINSERT INTO "zones" ("name", "min_latitude", "max_latitude", "min_longitude", "max_longitude", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING "id"[0m  [["name", "western_suburbs_north"], ["min_latitude", "19.110001"], ["max_latitude", "19.3"], ["min_longitude", "72.78"], ["max_longitude", "72.9"], ["created_at", "2026-05-14 15:22:14.625341"], ["updated_at", "2026-05-14 15:22:14.625341"]]
+  [1m[36mCoach Create (0.4ms)[0m  [1m[32mINSERT INTO "coaches" ("name", "zone_id", "created_at", "updated_at") VALUES ($1, $2, $3, $4) RETURNING "id"[0m  [["name", "Western Suburbs North Coach"], ["zone_id", 4], ["created_at", "2026-05-14 15:22:14.626404"], ["updated_at", "2026-05-14 15:22:14.626404"]]
+  [1m[36mStudent Create (0.3ms)[0m  [1m[32mINSERT INTO "students" ("name", "latitude", "longitude", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5) RETURNING "id"[0m  [["name", "Western Suburbs North Student"], ["latitude", "19.229"], ["longitude", "72.857"], ["created_at", "2026-05-14 15:22:14.627404"], ["updated_at", "2026-05-14 15:22:14.627404"]]
+  [1m[36mZone Exists? (0.3ms)[0m  [1m[34mSELECT 1 AS one FROM "zones" WHERE "zones"."name" = $1 LIMIT $2[0m  [["name", "eastern_suburbs"], ["LIMIT", 1]]
+  [1m[36mZone Create (0.3ms)[0m  [1m[32mINSERT INTO "zones" ("name", "min_latitude", "max_latitude", "min_longitude", "max_longitude", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING "id"[0m  [["name", "eastern_suburbs"], ["min_latitude", "19.05"], ["max_latitude", "19.18"], ["min_longitude", "72.900001"], ["max_longitude", "73.02"], ["created_at", "2026-05-14 15:22:14.629026"], ["updated_at", "2026-05-14 15:22:14.629026"]]
+  [1m[36mCoach Create (0.4ms)[0m  [1m[32mINSERT INTO "coaches" ("name", "zone_id", "created_at", "updated_at") VALUES ($1, $2, $3, $4) RETURNING "id"[0m  [["name", "Eastern Suburbs Coach"], ["zone_id", 5], ["created_at", "2026-05-14 15:22:14.629985"], ["updated_at", "2026-05-14 15:22:14.629985"]]
+  [1m[36mStudent Create (0.3ms)[0m  [1m[32mINSERT INTO "students" ("name", "latitude", "longitude", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5) RETURNING "id"[0m  [["name", "Eastern Suburbs Student"], ["latitude", "19.0863"], ["longitude", "72.909"], ["created_at", "2026-05-14 15:22:14.630929"], ["updated_at", "2026-05-14 15:22:14.630929"]]
+  [1m[36mZone Exists? (0.3ms)[0m  [1m[34mSELECT 1 AS one FROM "zones" WHERE "zones"."name" = $1 LIMIT $2[0m  [["name", "harbour"], ["LIMIT", 1]]
+  [1m[36mZone Create (0.3ms)[0m  [1m[32mINSERT INTO "zones" ("name", "min_latitude", "max_latitude", "min_longitude", "max_longitude", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING "id"[0m  [["name", "harbour"], ["min_latitude", "18.96"], ["max_latitude", "19.08"], ["min_longitude", "72.900001"], ["max_longitude", "73.05"], ["created_at", "2026-05-14 15:22:14.632508"], ["updated_at", "2026-05-14 15:22:14.632508"]]
+  [1m[36mCoach Create (0.5ms)[0m  [1m[32mINSERT INTO "coaches" ("name", "zone_id", "created_at", "updated_at") VALUES ($1, $2, $3, $4) RETURNING "id"[0m  [["name", "Harbour Coach"], ["zone_id", 6], ["created_at", "2026-05-14 15:22:14.633434"], ["updated_at", "2026-05-14 15:22:14.633434"]]
+  [1m[36mStudent Create (0.3ms)[0m  [1m[32mINSERT INTO "students" ("name", "latitude", "longitude", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5) RETURNING "id"[0m  [["name", "Harbour Student"], ["latitude", "19.033"], ["longitude", "73.0297"], ["created_at", "2026-05-14 15:22:14.634519"], ["updated_at", "2026-05-14 15:22:14.634519"]]
+  [1m[36mZone Exists? (0.3ms)[0m  [1m[34mSELECT 1 AS one FROM "zones" WHERE "zones"."name" = $1 LIMIT $2[0m  [["name", "thane_navi_mumbai_edge"], ["LIMIT", 1]]
+  [1m[36mZone Create (0.3ms)[0m  [1m[32mINSERT INTO "zones" ("name", "min_latitude", "max_latitude", "min_longitude", "max_longitude", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING "id"[0m  [["name", "thane_navi_mumbai_edge"], ["min_latitude", "19.080001"], ["max_latitude", "19.26"], ["min_longitude", "72.95"], ["max_longitude", "73.12"], ["created_at", "2026-05-14 15:22:14.636176"], ["updated_at", "2026-05-14 15:22:14.636176"]]
+  [1m[36mCoach Create (0.3ms)[0m  [1m[32mINSERT INTO "coaches" ("name", "zone_id", "created_at", "updated_at") VALUES ($1, $2, $3, $4) RETURNING "id"[0m  [["name", "Thane Navi Mumbai Edge Coach"], ["zone_id", 7], ["created_at", "2026-05-14 15:22:14.637205"], ["updated_at", "2026-05-14 15:22:14.637205"]]
+  [1m[36mStudent Create (0.3ms)[0m  [1m[32mINSERT INTO "students" ("name", "latitude", "longitude", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5) RETURNING "id"[0m  [["name", "Thane Navi Mumbai Edge Student"], ["latitude", "19.2183"], ["longitude", "72.9781"], ["created_at", "2026-05-14 15:22:14.638149"], ["updated_at", "2026-05-14 15:22:14.638149"]]
+  [1m[36mActiveRecord::SchemaMigration Create (0.2ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ($1) RETURNING "version"[0m  [["version", "20260514140100"]]
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mCOMMIT[0m
+  [1m[36mActiveRecord::InternalMetadata Load (0.6ms)[0m  [1m[34mSELECT "ar_internal_metadata".* FROM "ar_internal_metadata" WHERE "ar_internal_metadata"."key" = $1 LIMIT $2[0m  [["key", "environment"], ["LIMIT", 1]]
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN[0m
+  [1m[36mActiveRecord::InternalMetadata Create (0.6ms)[0m  [1m[32mINSERT INTO "ar_internal_metadata" ("key", "value", "created_at", "updated_at") VALUES ($1, $2, $3, $4) RETURNING "key"[0m  [["key", "environment"], ["value", "development"], ["created_at", "2026-05-14 15:22:14.644806"], ["updated_at", "2026-05-14 15:22:14.644806"]]
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mCOMMIT[0m
+  [1m[35m (0.4ms)[0m  [1m[34mSELECT pg_advisory_unlock(7897641839900488200)[0m
+  [1m[35m (0.9ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC[0m
+Started GET "/health" for 127.0.0.1 at 2026-05-14 20:53:10 +0530
+  [1m[35m (0.5ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC[0m
+Processing by HealthController#show as HTML
+Completed 200 OK in 5ms (Views: 0.1ms | ActiveRecord: 0.0ms | Allocations: 4770)
+
+
+Started GET "/favicon.ico" for 127.0.0.1 at 2026-05-14 20:53:10 +0530
+  
+ActionController::RoutingError (No route matches [GET] "/favicon.ico"):
+  
+Started GET "/health" for 127.0.0.1 at 2026-05-14 22:27:35 +0530
+  [1m[35m (0.7ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC[0m
+Processing by HealthController#show as HTML
+Completed 200 OK in 5ms (Views: 0.1ms | ActiveRecord: 0.0ms | Allocations: 4771)
+
+
+  [1m[35m (0.7ms)[0m  [1m[34mSELECT pg_try_advisory_lock(7897641839900488200)[0m
+  [1m[35m (1.0ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC[0m
+Migrating to AddDayToCoachAllocations (20260514140200)
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN[0m
+  [1m[35m (65.5ms)[0m  [1m[35mALTER TABLE "coach_allocations" ADD "day" date[0m
+  [1m[35m (15.0ms)[0m  [1m[33mUPDATE coach_allocations SET day = DATE(start_time) WHERE day IS NULL[0m
+  [1m[35m (0.6ms)[0m  [1m[35mALTER TABLE "coach_allocations" ALTER COLUMN "day" SET NOT NULL[0m
+  [1m[35m (4.7ms)[0m  [1m[35mCREATE INDEX "idx_coach_allocations_day_status" ON "coach_allocations" ("coach_id", "day", "status")[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.3ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ($1) RETURNING "version"[0m  [["version", "20260514140200"]]
+  [1m[36mTRANSACTION (0.5ms)[0m  [1m[35mCOMMIT[0m
+  [1m[36mActiveRecord::InternalMetadata Load (1.3ms)[0m  [1m[34mSELECT "ar_internal_metadata".* FROM "ar_internal_metadata" WHERE "ar_internal_metadata"."key" = $1 LIMIT $2[0m  [["key", "environment"], ["LIMIT", 1]]
+  [1m[35m (0.3ms)[0m  [1m[34mSELECT pg_advisory_unlock(7897641839900488200)[0m
+  [1m[35m (0.7ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC[0m
+Started POST "/coach_allocations" for 127.0.0.1 at 2026-05-14 23:05:12 +0530
+  [1m[35m (0.9ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC[0m
+Processing by CoachAllocations::Controller#create as */*
+  Parameters: {"coach_allocation"=>{"student_id"=>1, "day"=>"2026-05-15", "start_time"=>"2026-05-15T10:00:00+05:30", "end_time"=>"2026-05-15T11:30:00+05:30"}}
+  [1m[36mStudent Load (0.5ms)[0m  [1m[34mSELECT "students".* FROM "students" WHERE "students"."id" = $1 LIMIT $2[0m  [["id", 1], ["LIMIT", 1]]
+  [1m[36mZone Load (1.0ms)[0m  [1m[34mSELECT "zones".* FROM "zones" WHERE (min_latitude <= 18.9388 AND max_latitude >= 18.9388) AND (min_longitude <= 72.8354 AND max_longitude >= 72.8354) ORDER BY "zones"."id" ASC LIMIT $1[0m  [["LIMIT", 1]]
+  [1m[36mCoach Load (11.9ms)[0m  [1m[34mSELECT "coaches".* FROM "coaches" WHERE "coaches"."zone_id" = $1 ORDER BY "coaches"."id" ASC[0m  [["zone_id", 1]]
+  [1m[36mCoachAllocation Exists? (1.2ms)[0m  [1m[34mSELECT 1 AS one FROM "coach_allocations" WHERE "coach_allocations"."coach_id" = $1 AND "coach_allocations"."day" = $2 AND "coach_allocations"."status" = $3 AND (start_time < '2026-05-15 06:00:00' AND end_time > '2026-05-15 04:30:00') LIMIT $4[0m  [["coach_id", 1], ["day", "2026-05-15"], ["status", "active"], ["LIMIT", 1]]
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mBEGIN[0m
+  [1m[36mCoachAllocation Create (2.1ms)[0m  [1m[32mINSERT INTO "coach_allocations" ("coach_id", "student_id", "start_time", "end_time", "created_at", "updated_at", "day") VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING "id"[0m  [["coach_id", 1], ["student_id", 1], ["start_time", "2026-05-15 04:30:00"], ["end_time", "2026-05-15 06:00:00"], ["created_at", "2026-05-14 17:35:12.584671"], ["updated_at", "2026-05-14 17:35:12.584671"], ["day", "2026-05-15"]]
+  [1m[36mTRANSACTION (0.5ms)[0m  [1m[35mCOMMIT[0m
+  [1m[36mZone Load (0.3ms)[0m  [1m[34mSELECT "zones".* FROM "zones" WHERE "zones"."id" = $1 LIMIT $2[0m  [["id", 1], ["LIMIT", 1]]
+Completed 201 Created in 89ms (Views: 0.2ms | ActiveRecord: 33.9ms | Allocations: 33493)
+
+
+Started GET "/coach_allocations/weekly_available_slots?student_id=1&week_start=2026-05-15" for 127.0.0.1 at 2026-05-14 23:05:27 +0530
+Processing by CoachAllocations::Controller#weekly_available_slots as */*
+  Parameters: {"student_id"=>"1", "week_start"=>"2026-05-15"}
+  [1m[36mStudent Load (0.6ms)[0m  [1m[34mSELECT "students".* FROM "students" WHERE "students"."id" = $1 LIMIT $2[0m  [["id", 1], ["LIMIT", 1]]
+  [1m[36mZone Load (0.5ms)[0m  [1m[34mSELECT "zones".* FROM "zones" WHERE (min_latitude <= 18.9388 AND max_latitude >= 18.9388) AND (min_longitude <= 72.8354 AND max_longitude >= 72.8354) ORDER BY "zones"."id" ASC LIMIT $1[0m  [["LIMIT", 1]]
+  [1m[36mCoach Load (0.3ms)[0m  [1m[34mSELECT "coaches".* FROM "coaches" WHERE "coaches"."zone_id" = $1 ORDER BY "coaches"."id" ASC[0m  [["zone_id", 1]]
+  [1m[36mZone Load (0.3ms)[0m  [1m[34mSELECT "zones".* FROM "zones" WHERE "zones"."id" = $1[0m  [["id", 1]]
+  [1m[36mCoachAllocation Load (0.7ms)[0m  [1m[34mSELECT "coach_allocations".* FROM "coach_allocations" WHERE "coach_allocations"."coach_id" = $1 AND "coach_allocations"."day" = $2 AND "coach_allocations"."status" = $3 AND (start_time < '2026-05-15 19:00:00' AND end_time > '2026-05-15 10:00:00') ORDER BY "coach_allocations"."start_time" ASC[0m  [["coach_id", 1], ["day", "2026-05-15"], ["status", "active"]]
+  [1m[36mCoachAllocation Load (0.4ms)[0m  [1m[34mSELECT "coach_allocations".* FROM "coach_allocations" WHERE "coach_allocations"."coach_id" = $1 AND "coach_allocations"."day" = $2 AND "coach_allocations"."status" = $3 AND (start_time < '2026-05-16 19:00:00' AND end_time > '2026-05-16 10:00:00') ORDER BY "coach_allocations"."start_time" ASC[0m  [["coach_id", 1], ["day", "2026-05-16"], ["status", "active"]]
+  [1m[36mCoachAllocation Load (0.5ms)[0m  [1m[34mSELECT "coach_allocations".* FROM "coach_allocations" WHERE "coach_allocations"."coach_id" = $1 AND "coach_allocations"."day" = $2 AND "coach_allocations"."status" = $3 AND (start_time < '2026-05-17 19:00:00' AND end_time > '2026-05-17 10:00:00') ORDER BY "coach_allocations"."start_time" ASC[0m  [["coach_id", 1], ["day", "2026-05-17"], ["status", "active"]]
+  [1m[36mCoachAllocation Load (0.4ms)[0m  [1m[34mSELECT "coach_allocations".* FROM "coach_allocations" WHERE "coach_allocations"."coach_id" = $1 AND "coach_allocations"."day" = $2 AND "coach_allocations"."status" = $3 AND (start_time < '2026-05-18 19:00:00' AND end_time > '2026-05-18 10:00:00') ORDER BY "coach_allocations"."start_time" ASC[0m  [["coach_id", 1], ["day", "2026-05-18"], ["status", "active"]]
+  [1m[36mCoachAllocation Load (0.5ms)[0m  [1m[34mSELECT "coach_allocations".* FROM "coach_allocations" WHERE "coach_allocations"."coach_id" = $1 AND "coach_allocations"."day" = $2 AND "coach_allocations"."status" = $3 AND (start_time < '2026-05-19 19:00:00' AND end_time > '2026-05-19 10:00:00') ORDER BY "coach_allocations"."start_time" ASC[0m  [["coach_id", 1], ["day", "2026-05-19"], ["status", "active"]]
+  [1m[36mCoachAllocation Load (0.5ms)[0m  [1m[34mSELECT "coach_allocations".* FROM "coach_allocations" WHERE "coach_allocations"."coach_id" = $1 AND "coach_allocations"."day" = $2 AND "coach_allocations"."status" = $3 AND (start_time < '2026-05-20 19:00:00' AND end_time > '2026-05-20 10:00:00') ORDER BY "coach_allocations"."start_time" ASC[0m  [["coach_id", 1], ["day", "2026-05-20"], ["status", "active"]]
+  [1m[36mCoachAllocation Load (0.3ms)[0m  [1m[34mSELECT "coach_allocations".* FROM "coach_allocations" WHERE "coach_allocations"."coach_id" = $1 AND "coach_allocations"."day" = $2 AND "coach_allocations"."status" = $3 AND (start_time < '2026-05-21 19:00:00' AND end_time > '2026-05-21 10:00:00') ORDER BY "coach_allocations"."start_time" ASC[0m  [["coach_id", 1], ["day", "2026-05-21"], ["status", "active"]]
+Completed 200 OK in 31ms (Views: 2.4ms | ActiveRecord: 4.8ms | Allocations: 13948)
+
+
+Started GET "/health" for 127.0.0.1 at 2026-05-14 23:05:36 +0530
+Processing by HealthController#show as HTML
+Completed 200 OK in 1ms (Views: 0.3ms | ActiveRecord: 0.0ms | Allocations: 111)
+
+
+Started GET "/" for 127.0.0.1 at 2026-05-14 23:05:37 +0530
+Processing by Rails::WelcomeController#index as HTML
+  Rendering vendor/bundle/ruby/2.6.0/gems/railties-6.1.7.10/lib/rails/templates/rails/welcome/index.html.erb
+  Rendered vendor/bundle/ruby/2.6.0/gems/railties-6.1.7.10/lib/rails/templates/rails/welcome/index.html.erb (Duration: 9.1ms | Allocations: 569)
+Completed 200 OK in 19ms (Views: 14.2ms | ActiveRecord: 0.0ms | Allocations: 3094)
+
+
+Started GET "/coach_allocations/weekly_available_slots" for 127.0.0.1 at 2026-05-14 23:06:06 +0530
+Processing by CoachAllocations::Controller#weekly_available_slots as HTML
+  [1m[36mStudent Load (0.4ms)[0m  [1m[34mSELECT "students".* FROM "students" WHERE "students"."id" IS NULL LIMIT $1[0m  [["LIMIT", 1]]
+Completed 422 Unprocessable Entity in 5ms (Views: 0.3ms | ActiveRecord: 0.4ms | Allocations: 915)
+
+
+Started GET "/coach_allocations/weekly_available_slots/:1" for 127.0.0.1 at 2026-05-14 23:06:17 +0530
+  
+ActionController::RoutingError (No route matches [GET] "/coach_allocations/weekly_available_slots/:1"):
+  
+Started GET "/coach_allocations/weekly_available_slots/1" for 127.0.0.1 at 2026-05-14 23:06:21 +0530
+  
+ActionController::RoutingError (No route matches [GET] "/coach_allocations/weekly_available_slots/1"):
+  
+Started GET "/apple-touch-icon-precomposed.png" for 127.0.0.1 at 2026-05-14 23:07:00 +0530
+Started GET "/favicon.ico" for 127.0.0.1 at 2026-05-14 23:07:00 +0530
+Started GET "/apple-touch-icon.png" for 127.0.0.1 at 2026-05-14 23:07:00 +0530
+  
+ActionController::RoutingError (No route matches [GET] "/apple-touch-icon-precomposed.png"):
+  
+  
+ActionController::RoutingError (No route matches [GET] "/favicon.ico"):
+  
+  
+ActionController::RoutingError (No route matches [GET] "/apple-touch-icon.png"):
+  
+Started GET "/coach_allocations/weekly_available_slots?student_id=1&week_start=2026-05-15" for 127.0.0.1 at 2026-05-14 23:07:00 +0530
+Processing by CoachAllocations::Controller#weekly_available_slots as HTML
+  Parameters: {"student_id"=>"1", "week_start"=>"2026-05-15"}
+  [1m[36mStudent Load (0.3ms)[0m  [1m[34mSELECT "students".* FROM "students" WHERE "students"."id" = $1 LIMIT $2[0m  [["id", 1], ["LIMIT", 1]]
+  [1m[36mZone Load (1.5ms)[0m  [1m[34mSELECT "zones".* FROM "zones" WHERE (min_latitude <= 18.9388 AND max_latitude >= 18.9388) AND (min_longitude <= 72.8354 AND max_longitude >= 72.8354) ORDER BY "zones"."id" ASC LIMIT $1[0m  [["LIMIT", 1]]
+  [1m[36mCoach Load (0.4ms)[0m  [1m[34mSELECT "coaches".* FROM "coaches" WHERE "coaches"."zone_id" = $1 ORDER BY "coaches"."id" ASC[0m  [["zone_id", 1]]
+  [1m[36mZone Load (0.2ms)[0m  [1m[34mSELECT "zones".* FROM "zones" WHERE "zones"."id" = $1[0m  [["id", 1]]
+  [1m[36mCoachAllocation Load (0.3ms)[0m  [1m[34mSELECT "coach_allocations".* FROM "coach_allocations" WHERE "coach_allocations"."coach_id" = $1 AND "coach_allocations"."day" = $2 AND "coach_allocations"."status" = $3 AND (start_time < '2026-05-15 19:00:00' AND end_time > '2026-05-15 10:00:00') ORDER BY "coach_allocations"."start_time" ASC[0m  [["coach_id", 1], ["day", "2026-05-15"], ["status", "active"]]
+  [1m[36mCoachAllocation Load (0.2ms)[0m  [1m[34mSELECT "coach_allocations".* FROM "coach_allocations" WHERE "coach_allocations"."coach_id" = $1 AND "coach_allocations"."day" = $2 AND "coach_allocations"."status" = $3 AND (start_time < '2026-05-16 19:00:00' AND end_time > '2026-05-16 10:00:00') ORDER BY "coach_allocations"."start_time" ASC[0m  [["coach_id", 1], ["day", "2026-05-16"], ["status", "active"]]
+  [1m[36mCoachAllocation Load (0.3ms)[0m  [1m[34mSELECT "coach_allocations".* FROM "coach_allocations" WHERE "coach_allocations"."coach_id" = $1 AND "coach_allocations"."day" = $2 AND "coach_allocations"."status" = $3 AND (start_time < '2026-05-17 19:00:00' AND end_time > '2026-05-17 10:00:00') ORDER BY "coach_allocations"."start_time" ASC[0m  [["coach_id", 1], ["day", "2026-05-17"], ["status", "active"]]
+  [1m[36mCoachAllocation Load (0.2ms)[0m  [1m[34mSELECT "coach_allocations".* FROM "coach_allocations" WHERE "coach_allocations"."coach_id" = $1 AND "coach_allocations"."day" = $2 AND "coach_allocations"."status" = $3 AND (start_time < '2026-05-18 19:00:00' AND end_time > '2026-05-18 10:00:00') ORDER BY "coach_allocations"."start_time" ASC[0m  [["coach_id", 1], ["day", "2026-05-18"], ["status", "active"]]
+  [1m[36mCoachAllocation Load (0.2ms)[0m  [1m[34mSELECT "coach_allocations".* FROM "coach_allocations" WHERE "coach_allocations"."coach_id" = $1 AND "coach_allocations"."day" = $2 AND "coach_allocations"."status" = $3 AND (start_time < '2026-05-19 19:00:00' AND end_time > '2026-05-19 10:00:00') ORDER BY "coach_allocations"."start_time" ASC[0m  [["coach_id", 1], ["day", "2026-05-19"], ["status", "active"]]
+  [1m[36mCoachAllocation Load (0.2ms)[0m  [1m[34mSELECT "coach_allocations".* FROM "coach_allocations" WHERE "coach_allocations"."coach_id" = $1 AND "coach_allocations"."day" = $2 AND "coach_allocations"."status" = $3 AND (start_time < '2026-05-20 19:00:00' AND end_time > '2026-05-20 10:00:00') ORDER BY "coach_allocations"."start_time" ASC[0m  [["coach_id", 1], ["day", "2026-05-20"], ["status", "active"]]
+  [1m[36mCoachAllocation Load (0.3ms)[0m  [1m[34mSELECT "coach_allocations".* FROM "coach_allocations" WHERE "coach_allocations"."coach_id" = $1 AND "coach_allocations"."day" = $2 AND "coach_allocations"."status" = $3 AND (start_time < '2026-05-21 19:00:00' AND end_time > '2026-05-21 10:00:00') ORDER BY "coach_allocations"."start_time" ASC[0m  [["coach_id", 1], ["day", "2026-05-21"], ["status", "active"]]
+Completed 200 OK in 17ms (Views: 1.1ms | ActiveRecord: 4.2ms | Allocations: 12906)
+
+
+Started GET "/" for 127.0.0.1 at 2026-05-14 23:13:27 +0530
+Processing by Rails::WelcomeController#index as HTML
+  Rendering vendor/bundle/ruby/2.6.0/gems/railties-6.1.7.10/lib/rails/templates/rails/welcome/index.html.erb
+  Rendered vendor/bundle/ruby/2.6.0/gems/railties-6.1.7.10/lib/rails/templates/rails/welcome/index.html.erb (Duration: 8.4ms | Allocations: 189)
+Completed 200 OK in 13ms (Views: 11.2ms | Allocations: 840)
+
+
+Started GET "/coaches/1/coach_allocations/accept?id=1" for 127.0.0.1 at 2026-05-14 23:14:29 +0530
+  
+ActionController::RoutingError (No route matches [GET] "/coaches/1/coach_allocations/accept"):
+  
